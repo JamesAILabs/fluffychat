@@ -64,32 +64,139 @@ class ChatAppBarTitle extends StatelessWidget {
                 StreamBuilder(
                   stream: room.client.onSyncStatus.stream,
                   builder: (context, snapshot) {
-                    final status =
+                    final syncStatus =
                         room.client.onSyncStatus.value ??
                         const SyncStatusUpdate(SyncStatus.waitingForResponse);
-                    final hide =
+                    final synced =
                         FluffyThemes.isColumnMode(context) ||
                         (room.client.onSync.value != null &&
-                            status.status != SyncStatus.error &&
+                            syncStatus.status != SyncStatus.error &&
                             room.client.prevBatch != null);
                     return AnimatedSize(
                       duration: FluffyThemes.animationDuration,
-                      child: hide
-                          ? PresenceBuilder(
-                              userId: room.directChatMatrixID,
-                              builder: (context, presence) {
-                                final statusMessage = presence?.statusMsg;
-                                final style = TextStyle(fontSize: 11);
-                                if (statusMessage != null) {
-                                  return Text(statusMessage, style: style);
-                                }
-                                if (presence?.currentlyActive == true) {
-                                  return Text(
-                                    L10n.of(context).currentlyActive,
-                                    style: style,
+                      child: synced
+                          ? StreamBuilder(
+                              stream: room.onUpdate.stream,
+                              builder: (context, _) {
+                                final typingUsers = room.typingUsers
+                                    .where(
+                                      (u) =>
+                                          u.id !=
+                                          room.client.userID,
+                                    )
+                                    .toList();
+                                if (typingUsers.isNotEmpty) {
+                                  final names = typingUsers
+                                      .map((u) => u.calcDisplayname())
+                                      .join(', ');
+                                  return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 16,
+                                        height: 10,
+                                        child: _TypingDotsAnimation(),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          room.isDirectChat
+                                              ? L10n.of(context).isTyping
+                                              : '$names ${L10n.of(context).isTyping}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   );
                                 }
-                                return const SizedBox.shrink();
+                                return PresenceBuilder(
+                                  userId: room.directChatMatrixID,
+                                  builder: (context, presence) {
+                                    final style = TextStyle(fontSize: 12);
+                                    final statusMessage =
+                                        presence?.statusMsg;
+                                    if (statusMessage != null &&
+                                        statusMessage.isNotEmpty) {
+                                      return Text(
+                                        statusMessage,
+                                        style: style,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      );
+                                    }
+                                    if (presence?.currentlyActive == true) {
+                                      return Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            width: 8,
+                                            height: 8,
+                                            decoration: BoxDecoration(
+                                              color: Colors.green,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            'online',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.green,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+                                    final lastActive =
+                                        presence?.lastActiveTimestamp;
+                                    if (lastActive != null) {
+                                      final now = DateTime.now();
+                                      final diff = now.difference(lastActive);
+                                      String lastSeenText;
+                                      if (diff.inMinutes < 1) {
+                                        lastSeenText = 'last seen just now';
+                                      } else if (diff.inMinutes < 60) {
+                                        lastSeenText =
+                                            'last seen ${diff.inMinutes}m ago';
+                                      } else if (diff.inHours < 24) {
+                                        lastSeenText =
+                                            'last seen ${diff.inHours}h ago';
+                                      } else {
+                                        lastSeenText =
+                                            'last seen ${diff.inDays}d ago';
+                                      }
+                                      return Text(
+                                        lastSeenText,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      );
+                                    }
+                                    if (!room.isDirectChat) {
+                                      return Text(
+                                        '${room.summary.mJoinedMemberCount ?? 0} members',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      );
+                                    }
+                                    return const SizedBox.shrink();
+                                  },
+                                );
                               },
                             )
                           : Row(
@@ -98,13 +205,13 @@ class ChatAppBarTitle extends StatelessWidget {
                                   dimension: 10,
                                   child: CircularProgressIndicator.adaptive(
                                     strokeWidth: 1,
-                                    value: status.progress,
+                                    value: syncStatus.progress,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
-                                    status.calcLocalizedString(context),
+                                    syncStatus.calcLocalizedString(context),
                                     style: TextStyle(fontSize: 12),
                                   ),
                                 ),
@@ -118,6 +225,62 @@ class ChatAppBarTitle extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _TypingDotsAnimation extends StatefulWidget {
+  @override
+  State<_TypingDotsAnimation> createState() => _TypingDotsAnimationState();
+}
+
+class _TypingDotsAnimationState extends State<_TypingDotsAnimation>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(3, (index) {
+            final delay = index * 0.2;
+            final t = (_controller.value - delay) % 1.0;
+            final opacity = (t < 0.5) ? t * 2 : (1.0 - t) * 2;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1),
+              child: Opacity(
+                opacity: opacity.clamp(0.3, 1.0),
+                child: Container(
+                  width: 4,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 }
