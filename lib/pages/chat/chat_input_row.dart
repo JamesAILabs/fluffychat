@@ -132,19 +132,15 @@ class ChatInputRow extends StatelessWidget {
                       : const SizedBox.shrink(),
                 ]
               : <Widget>[
-                  const SizedBox(width: 8),
-                  AnimatedContainer(
-                    duration: FluffyThemes.animationDuration,
-                    curve: FluffyThemes.animationCurve,
-                    width: textMessageOnly ? 0 : 48,
+                  const SizedBox(width: 4),
+                  Container(
                     height: height,
+                    width: 44,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(),
-                    clipBehavior: Clip.hardEdge,
                     child: PopupMenuButton<AddPopupMenuActions>(
                       useRootNavigator: true,
-                      icon: const Icon(Icons.add_circle_outline),
-                      iconColor: theme.colorScheme.onPrimaryContainer,
+                      icon: const Icon(Icons.menu),
+                      iconColor: theme.colorScheme.onSurfaceVariant,
                       onSelected: controller.onAddPopupMenuButtonSelected,
                       itemBuilder: (BuildContext context) => [
                         if (PlatformInfos.isMobile)
@@ -257,15 +253,15 @@ class ChatInputRow extends StatelessWidget {
                   ),
                   Container(
                     height: height,
-                    width: 48,
+                    width: 44,
                     alignment: Alignment.center,
                     child: IconButton(
                       tooltip: L10n.of(context).emojis,
-                      color: theme.colorScheme.onPrimaryContainer,
+                      color: theme.colorScheme.onSurfaceVariant,
                       icon: Icon(
                         controller.showEmojiPicker
                             ? Icons.keyboard
-                            : Icons.add_reaction_outlined,
+                            : Icons.emoji_emotions_outlined,
                         key: ValueKey(controller.showEmojiPicker),
                       ),
                       onPressed: controller.emojiPickerAction,
@@ -327,6 +323,24 @@ class ChatInputRow extends StatelessWidget {
                               (emojis, category) =>
                                   emojis..addAll(category.emoji),
                             ),
+                      ),
+                    ),
+                  ),
+                  AnimatedContainer(
+                    duration: FluffyThemes.animationDuration,
+                    curve: FluffyThemes.animationCurve,
+                    width: textMessageOnly ? 0 : 44,
+                    height: height,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(),
+                    clipBehavior: Clip.hardEdge,
+                    child: IconButton(
+                      tooltip: L10n.of(context).sendFile,
+                      color: theme.colorScheme.onSurfaceVariant,
+                      icon: const Icon(Icons.attach_file),
+                      onPressed: () =>
+                          controller.onAddPopupMenuButtonSelected(
+                        AddPopupMenuActions.file,
                       ),
                     ),
                   ),
