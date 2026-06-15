@@ -149,7 +149,7 @@ class Message extends StatelessWidget {
       bottomLeft: !ownMessage ? hardCorner : roundedCorner,
       bottomRight: ownMessage ? hardCorner : roundedCorner,
     );
-    const avatarSize = 48.0;
+    const avatarSize = 36.0;
     final noBubble =
         ({
           MessageTypes.Video,
@@ -229,10 +229,10 @@ class Message extends StatelessWidget {
           padding: EdgeInsets.only(
             left: 8.0,
             right: 8.0,
-            top: nextEventSameSender ? 1.0 : 8.0,
+            top: nextEventSameSender ? 0.5 : 4.0,
             bottom: previousEventSameSender || previousEvent == null
-                ? 1.0
-                : 8.0,
+                ? 0.5
+                : 4.0,
           ),
           child: Column(
             mainAxisSize: .min,
@@ -331,114 +331,132 @@ class Message extends StatelessWidget {
                                     event.transactionId ?? event.eventId,
                                   ),
                                   animateIn: animateIn,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: noBubble
-                                          ? Colors.transparent
-                                          : color,
-                                      borderRadius: borderRadius,
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: BubbleBackground(
-                                      colors: colors,
-                                      ignore:
-                                          noBubble ||
-                                          !ownMessage ||
-                                          MediaQuery.highContrastOf(context),
-                                      scrollController: scrollController,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            AppConfig.borderRadius,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      if (!noBubble && !previousEventSameSender)
+                                        Positioned(
+                                          bottom: 0,
+                                          left: ownMessage ? null : -6,
+                                          right: ownMessage ? -6 : null,
+                                          child: CustomPaint(
+                                            painter: _BubbleTailPainter(
+                                              color: color,
+                                              isOwnMessage: ownMessage,
+                                            ),
+                                            size: const Size(10, 12),
                                           ),
                                         ),
-                                        constraints: const BoxConstraints(
-                                          maxWidth:
-                                              FluffyThemes.columnWidth * 1.5,
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: noBubble
+                                              ? Colors.transparent
+                                              : color,
+                                          borderRadius: borderRadius,
                                         ),
-                                        child: Column(
-                                          mainAxisSize: .min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            if (event.inReplyToEventId(
-                                                  includingFallback: false,
-                                                ) !=
-                                                null)
-                                              FutureBuilder<Event?>(
-                                                future: event.getReplyEvent(
-                                                  timeline,
-                                                ),
-                                                builder: (BuildContext context, snapshot) {
-                                                  final replyEvent =
-                                                      snapshot.hasData
-                                                      ? snapshot.data!
-                                                      : Event(
-                                                          eventId:
-                                                              event
-                                                                  .inReplyToEventId() ??
-                                                              '\$fake_event_id',
-                                                          content: {
-                                                            'msgtype': 'm.text',
-                                                            'body': '...',
-                                                          },
-                                                          senderId:
-                                                              event.senderId,
-                                                          type:
-                                                              'm.room.message',
-                                                          room: event.room,
-                                                          status:
-                                                              EventStatus.sent,
-                                                          originServerTs:
-                                                              DateTime.now(),
-                                                        );
-                                                  return Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          left: 16,
-                                                          right: 16,
-                                                          top: 8,
-                                                        ),
-                                                    child: Material(
-                                                      color: Colors.transparent,
-                                                      borderRadius: ReplyContent
-                                                          .borderRadius,
-                                                      child: InkWell(
-                                                        borderRadius:
-                                                            ReplyContent
-                                                                .borderRadius,
-                                                        onTap: () =>
-                                                            scrollToEventId(
-                                                              replyEvent
-                                                                  .eventId,
+                                        clipBehavior: Clip.antiAlias,
+                                        child: BubbleBackground(
+                                          colors: colors,
+                                          ignore:
+                                              noBubble ||
+                                              !ownMessage ||
+                                              MediaQuery.highContrastOf(context),
+                                          scrollController: scrollController,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(
+                                                AppConfig.borderRadius,
+                                              ),
+                                            ),
+                                            constraints: const BoxConstraints(
+                                              maxWidth:
+                                                  FluffyThemes.columnWidth * 1.5,
+                                            ),
+                                            child: Column(
+                                              mainAxisSize: .min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                if (event.inReplyToEventId(
+                                                      includingFallback: false,
+                                                    ) !=
+                                                    null)
+                                                  FutureBuilder<Event?>(
+                                                    future: event.getReplyEvent(
+                                                      timeline,
+                                                    ),
+                                                    builder: (BuildContext context, snapshot) {
+                                                      final replyEvent =
+                                                          snapshot.hasData
+                                                          ? snapshot.data!
+                                                          : Event(
+                                                              eventId:
+                                                                  event
+                                                                      .inReplyToEventId() ??
+                                                                  '\$fake_event_id',
+                                                              content: {
+                                                                'msgtype': 'm.text',
+                                                                'body': '...',
+                                                              },
+                                                              senderId:
+                                                                  event.senderId,
+                                                              type:
+                                                                  'm.room.message',
+                                                              room: event.room,
+                                                              status:
+                                                                  EventStatus.sent,
+                                                              originServerTs:
+                                                                  DateTime.now(),
+                                                            );
+                                                      return Padding(
+                                                        padding:
+                                                            const EdgeInsets.only(
+                                                              left: 16,
+                                                              right: 16,
+                                                              top: 8,
                                                             ),
-                                                        child: AbsorbPointer(
-                                                          child: ReplyContent(
-                                                            replyEvent,
-                                                            ownMessage:
-                                                                ownMessage,
-                                                            timeline: timeline,
+                                                        child: Material(
+                                                          color: Colors.transparent,
+                                                          borderRadius: ReplyContent
+                                                              .borderRadius,
+                                                          child: InkWell(
+                                                            borderRadius:
+                                                                ReplyContent
+                                                                    .borderRadius,
+                                                            onTap: () =>
+                                                                scrollToEventId(
+                                                                  replyEvent
+                                                                      .eventId,
+                                                                ),
+                                                            child: AbsorbPointer(
+                                                              child: ReplyContent(
+                                                                replyEvent,
+                                                                ownMessage:
+                                                                    ownMessage,
+                                                                timeline: timeline,
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            MessageContent(
-                                              displayEvent,
-                                              textColor: textColor,
-                                              linkColor: linkColor,
-                                              onInfoTab: onInfoTab,
-                                              borderRadius: borderRadius,
-                                              timeline: timeline,
-                                              selected: selected,
-                                              bigEmojis: bigEmojis,
+                                                      );
+                                                    },
+                                                  ),
+                                                MessageContent(
+                                                  displayEvent,
+                                                  textColor: textColor,
+                                                  linkColor: linkColor,
+                                                  onInfoTab: onInfoTab,
+                                                  borderRadius: borderRadius,
+                                                  timeline: timeline,
+                                                  selected: selected,
+                                                  bigEmojis: bigEmojis,
+                                                ),
+                                              ],
                                             ),
-                                          ],
+                                          ),
                                         ),
                                       ),
-                                    ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -957,4 +975,35 @@ class __AnimateInState extends State<_AnimateIn> {
       child: _animationFinished ? widget.child : const SizedBox.shrink(),
     );
   }
+}
+
+class _BubbleTailPainter extends CustomPainter {
+  final Color color;
+  final bool isOwnMessage;
+
+  _BubbleTailPainter({required this.color, required this.isOwnMessage});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    if (isOwnMessage) {
+      path.moveTo(0, size.height);
+      path.lineTo(size.width, size.height);
+      path.lineTo(0, 0);
+    } else {
+      path.moveTo(size.width, size.height);
+      path.lineTo(0, size.height);
+      path.lineTo(size.width, 0);
+    }
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_BubbleTailPainter oldDelegate) =>
+      color != oldDelegate.color || isOwnMessage != oldDelegate.isOwnMessage;
 }
