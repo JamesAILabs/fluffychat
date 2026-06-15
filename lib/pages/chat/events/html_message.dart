@@ -361,21 +361,80 @@ class HtmlMessage extends StatelessWidget {
           return const TextSpan(text: 'Unable to render code block!');
         }
 
+        if (isInline) {
+          return WidgetSpan(
+            child: Material(
+              color: atomOneBackgroundColor,
+              shape: RoundedRectangleBorder(
+                side: const BorderSide(color: hightlightTextColor),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                child: Text.rich(
+                  TextSpan(children: [_renderCodeBlockNode(element)]),
+                  selectionColor: hightlightTextColor.withAlpha(128),
+                ),
+              ),
+            ),
+          );
+        }
+
         return WidgetSpan(
           child: Material(
             color: atomOneBackgroundColor,
             shape: RoundedRectangleBorder(
-              side: const BorderSide(color: hightlightTextColor),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: Padding(
-              padding: isInline
-                  ? const EdgeInsets.symmetric(horizontal: 4.0)
-                  : const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-              child: Text.rich(
-                TextSpan(children: [_renderCodeBlockNode(element)]),
-                selectionColor: hightlightTextColor.withAlpha(128),
-              ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12.0,
+                    vertical: 6.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xff21252b),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: hightlightTextColor.withAlpha(50),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        lang.toUpperCase(),
+                        style: const TextStyle(
+                          color: hightlightTextColor,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      Icon(
+                        Icons.code,
+                        color: hightlightTextColor.withAlpha(150),
+                        size: 14,
+                      ),
+                    ],
+                  ),
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Text.rich(
+                      TextSpan(children: [_renderCodeBlockNode(element)]),
+                      selectionColor: hightlightTextColor.withAlpha(128),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );
