@@ -60,7 +60,13 @@ class ChatInputRow extends StatelessWidget {
             onSend: controller.onVoiceMessageSend,
           );
         }
-        return Row(
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(24.0),
+          ),
+          child: Row(
           crossAxisAlignment: .end,
           mainAxisAlignment: .spaceBetween,
           children: controller.selectMode
@@ -379,8 +385,8 @@ class ChatInputRow extends StatelessWidget {
                               onLongPress: () => recordingViewModel
                                   .startRecording(controller.room),
                               style: IconButton.styleFrom(
-                                backgroundColor: theme.bubbleColor,
-                                foregroundColor: theme.onBubbleColor,
+                                backgroundColor: const Color(0xFF0088CC),
+                                foregroundColor: Colors.white,
                               ),
                               icon: Icon(
                                 hovered ? Icons.mic : Icons.mic_none_outlined,
@@ -392,13 +398,14 @@ class ChatInputRow extends StatelessWidget {
                             tooltip: L10n.of(context).send,
                             onPressed: controller.send,
                             style: IconButton.styleFrom(
-                              backgroundColor: theme.bubbleColor,
-                              foregroundColor: theme.onBubbleColor,
+                              backgroundColor: const Color(0xFF0088CC),
+                              foregroundColor: Colors.white,
                             ),
                             icon: const Icon(Icons.send_outlined),
                           ),
                   ),
                 ],
+        ),
         );
       },
     );

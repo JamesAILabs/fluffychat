@@ -416,10 +416,41 @@ class HtmlMessage extends StatelessWidget {
                           letterSpacing: 0.5,
                         ),
                       ),
-                      Icon(
-                        Icons.code,
-                        color: hightlightTextColor.withAlpha(150),
-                        size: 14,
+                      Builder(
+                        builder: (context) => InkWell(
+                          borderRadius: BorderRadius.circular(4),
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: node.text));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Copied!'),
+                                duration: Duration(seconds: 1),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(2.0),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.copy_outlined,
+                                  color: hightlightTextColor.withAlpha(150),
+                                  size: 13,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Copy',
+                                  style: TextStyle(
+                                    color: hightlightTextColor.withAlpha(150),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),

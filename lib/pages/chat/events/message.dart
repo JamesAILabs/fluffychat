@@ -229,10 +229,10 @@ class Message extends StatelessWidget {
           padding: EdgeInsets.only(
             left: 8.0,
             right: 8.0,
-            top: nextEventSameSender ? 0.5 : 4.0,
+            top: nextEventSameSender ? 0.5 : 2.0,
             bottom: previousEventSameSender || previousEvent == null
                 ? 0.5
-                : 4.0,
+                : 2.0,
           ),
           child: Column(
             mainAxisSize: .min,
@@ -370,7 +370,7 @@ class Message extends StatelessWidget {
                                             ),
                                             constraints: const BoxConstraints(
                                               maxWidth:
-                                                  FluffyThemes.columnWidth * 1.5,
+                                                  FluffyThemes.columnWidth * 1.2,
                                             ),
                                             child: Column(
                                               mainAxisSize: .min,
@@ -809,7 +809,7 @@ class Message extends StatelessWidget {
                           ),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(
-                              maxWidth: FluffyThemes.columnWidth * 1.5,
+                              maxWidth: FluffyThemes.columnWidth * 1.2,
                             ),
                             child: TextButton.icon(
                               style: TextButton.styleFrom(

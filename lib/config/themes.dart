@@ -47,7 +47,7 @@ abstract class FluffyThemes {
   ]) {
     final colorScheme = ColorScheme.fromSeed(
       brightness: brightness,
-      seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
+      seedColor: seed ?? const Color(0xFF7C4DFF),
       dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
     );
     final isColumnMode = FluffyThemes.isColumnMode(context);
@@ -142,12 +142,12 @@ extension on Brightness {
 
 extension BubbleColorTheme on ThemeData {
   Color get bubbleColor => brightness == Brightness.light
-      ? colorScheme.primary
-      : colorScheme.primaryContainer;
+      ? const Color(0xFFEFFDDE)
+      : const Color(0xFF2B5D3A);
 
   Color get onBubbleColor => brightness == Brightness.light
-      ? colorScheme.onPrimary
-      : colorScheme.onPrimaryContainer;
+      ? const Color(0xFF1A1A1A)
+      : const Color(0xFFE8E8E8);
 
   Color get secondaryBubbleColor => HSLColor.fromColor(
     brightness == Brightness.light
